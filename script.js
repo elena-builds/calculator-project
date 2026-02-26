@@ -11,6 +11,27 @@ let second = null;
 let waitingForSecond = false;
 let justCalculated = false;
 
+function add(a, b) {
+  return a + b;
+}
+function subtract(a, b) {
+  return a - b;
+}
+function multiply(a, b) {
+  return a * b;
+}
+function divide(a, b) {
+  if (b === 0) return "ERROR";
+  else return a / b;
+}
+function operate(operator, a, b) {
+  if (operator === "+") return add(a, b);
+  if (operator === "-") return subtract(a, b);
+  if (operator === "×") return multiply(a, b);
+  if (operator === "÷") return divide(a, b);
+  return null;
+}
+
 numberButtons.forEach((numberButton) => {
   numberButton.addEventListener("click", () => {
     if (justCalculated) {
@@ -47,7 +68,30 @@ operatorButtons.forEach((operatorButton) => {
     if (justCalculated) {
       justCalculated = false;
     }
-    currentOperator = operatorButton.textContent;
+
+    const nextOperator = operatorButton.textContent;
+
+    if (currentOperator !== null && second !== null) {
+      const a = Number(first);
+      const b = Number(second);
+      const result = operate(currentOperator, a, b);
+
+      if (result === "ERROR") {
+        display.textContent = "ERROR";
+        currentOperator = null;
+        first = null;
+        second = null;
+        waitingForSecond = false;
+        justCalculated = true;
+        return;
+      }
+
+      display.textContent = result;
+      first = String(result);
+      second = null;
+    }
+
+    currentOperator = nextOperator;
     first = display.textContent;
     waitingForSecond = true;
   });
@@ -69,20 +113,18 @@ equalButton.addEventListener("click", () => {
 
   const a = Number(first);
   const b = Number(second);
-  let result;
-  if (currentOperator === "+") {
-    result = a + b;
-  } else if (currentOperator === "-") {
-    result = a - b;
-  } else if (currentOperator === "×") {
-    result = a * b;
-  } else if (currentOperator === "÷") {
-    if (b === 0) {
-      result = "ERROR";
-    } else {
-      result = a / b;
-    }
+  let result = operate(currentOperator, a, b);
+
+  if (result === "ERROR") {
+    display.textContent = "ERROR";
+    currentOperator = null;
+    first = null;
+    second = null;
+    waitingForSecond = false;
+    justCalculated = true;
+    return;
   }
+
   first = String(result);
   second = null;
   currentOperator = null;
